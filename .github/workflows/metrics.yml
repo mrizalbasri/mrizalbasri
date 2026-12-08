@@ -7,7 +7,7 @@ on:
   push:
     branches: [main]
     paths:
-      - scripts/generate-metrics.mjs
+      - scripts/**
       - .github/workflows/metrics.yml
 
 permissions:
@@ -25,20 +25,22 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-python@v5
         with:
-          node-version: '24'
-      - name: Generate metrics
-        run: node scripts/generate-metrics.mjs
+          python-version: '3.12'
+      - name: Generate pixel cards
+        run: |
+          python scripts/make_room.py RIZAL
+          python scripts/make_cards.py
         env:
           # METRICS_TOKEN includes private repos; without it the default token only sees public data.
           GH_TOKEN: ${{ secrets.METRICS_TOKEN || github.token }}
           INCLUDE_PRIVATE: ${{ secrets.METRICS_TOKEN != '' }}
       - name: Save updated cards
         run: |
-          git add assets/github-metrics-light.svg assets/github-metrics-dark.svg
+          git add assets
           if git diff --cached --quiet; then exit 0; fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m 'chore(profile): refresh GitHub metrics'
+          git commit -m 'chore(profile): refresh pixel cards'
           git push origin HEAD:main
