@@ -18,11 +18,11 @@ jobs:
     timeout-minutes: 20
 
     steps:
-      - name: generate tetris contribution graph
+      - name: generate pacman contribution graph
         uses: abozanona/pacman-contribution-graph@main
         with:
           github_user_name: ${{ github.repository_owner }}
-          games: "tetris"
+          games: "pacman"
           hide_month_labels: "false"
 
       - name: push contribution graph to the output branch
