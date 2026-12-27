@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/room.svg" width="100%" alt="Pixel art room: M. Rizal Basri coding at night at a desk with a cat, guitar, and neon RIZAL sign" />
+<img src="assets/profile.gif" width="300" alt="Izuku Midoriya smiling excitedly in a chair, with All Might posters behind him" />
 
 <br/>
 
