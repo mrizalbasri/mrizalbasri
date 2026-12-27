@@ -4,7 +4,7 @@
 
 <br/>
 
-[Focus](#focus) · [Open Source](#open-source-contributions) · [Tech Stack](#tech-stack) · [Activity](#github-activity)
+[Focus](#focus) · [Tech Stack](#tech-stack) · [Activity](#github-activity)
 
 </div>
 
@@ -26,13 +26,6 @@
     </td>
   </tr>
 </table>
-
-## Open Source Contributions
-
-| Project | Description |
-| :--- | :--- |
-| [Freesets](https://github.com/cosmoart/Freesets) | A collection of free resources, including icons, images, illustrations, components, and libraries. |
-| [Baby UI](https://github.com/kanakkholwal/baby-ui) | Animated, accessible, and customizable UI components for React and Svelte. |
 
 ## Tech Stack
 
