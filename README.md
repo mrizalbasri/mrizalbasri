@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/profile.gif" width="300" alt="Izuku Midoriya smiling excitedly in a chair, with All Might posters behind him" />
+<img src="assets/profile.webp" width="300" alt="Izuku Midoriya smiling excitedly in a chair, with All Might posters behind him" />
 
 <br/>
 
