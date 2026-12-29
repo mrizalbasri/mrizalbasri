@@ -77,22 +77,85 @@ ${text(0, 8, 25, '#fff', 'why?', { face: 'd', anchor: 'middle' })}</g></g>`,
   still ? '.bit{display:none}.why{transform:rotate(5deg)}' : `${characterCss}${bobCss}.line{stroke-dasharray:1;animation:draw 9s cubic-bezier(.4,0,.2,1) infinite}@keyframes draw{0%{stroke-dashoffset:1;opacity:0}1%{opacity:1}12%,86%{stroke-dashoffset:0;opacity:1}97%{opacity:1}98%,100%{stroke-dashoffset:-1;opacity:0}}.why{transform:rotate(5deg);animation:tilt 4.5s ease-in-out infinite}@keyframes tilt{0%,100%{transform:rotate(5deg)}30%{transform:rotate(-3deg) translateY(-3px)}55%{transform:rotate(7deg) scale(1.09)}75%{transform:rotate(-4deg) scale(1.04)}}`);
 }
 
+// ---------- track ----------
+// One road runs through every image below the intro. Each image draws its own piece, and the
+// pieces meet because they share the x positions here. Dashes stay in phase across images
+// because every piece holds a whole number of them.
+const rail = (mobile) => ({ width: mobile ? 400 : 880, left: mobile ? 48 : 64, right: mobile ? 392 : 868, edge: 8 });
+
+function track(c, x, y, ...steps) {
+  let d = `M${x} ${y}`;
+  let length = 0;
+  for (const step of steps) {
+    const [x1, y1, x2, y2, x3, y3] = step.length === 2 ? [x, y, ...step, ...step] : step;
+    d += step.length === 2 ? `L${step.join(' ')}` : `C${step.join(' ')}`;
+    let [px, py] = [x, y];
+    for (let t = 0.05; t < 1.001; t += 0.05) {
+      const u = 1 - t;
+      const at = (a, b, e, f) => u ** 3 * a + 3 * u * u * t * b + 3 * u * t * t * e + t ** 3 * f;
+      const [nx, ny] = [at(x, x1, x2, x3), at(y, y1, y2, y3)];
+      length += Math.hypot(nx - px, ny - py);
+      [px, py] = [nx, ny];
+    }
+    [x, y] = [x3, y3];
+  }
+  return `<path d="${d}" fill="none" stroke="${c.tile}" stroke-width="12"/><path class="road" d="${d}" pathLength="${Math.max(1, Math.round(length / 24)) * 24}" fill="none" stroke="${c.accent}" stroke-width="4" stroke-linecap="round"/>`;
+}
+const trackCss = '.road{stroke-dasharray:9 15;animation:road .9s linear infinite}@keyframes road{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}';
+
+// ---------- projects ----------
+const projects = [
+  { id: 'equora', name: 'Equora', stack: 'SvelteKit, FastAPI', lines: ['Compares school facilities across Indonesia', 'and simulates who should get funding first'] },
+  { id: 'betah', name: 'Betah', stack: 'Next.js, FastAPI, XGBoost, SHAP', lines: ['Predicts employee attrition and explains', 'the reasons behind each score'] },
+  { id: 'tera', name: 'Tera', stack: 'SvelteKit, FastAPI, LangGraph', lines: ['Checks reimbursement receipts against policy', 'and asks when something is unclear'] },
+  { id: 'vaultpass', name: 'VaultPass', stack: 'Tauri, Rust, React', lines: ['Offline password manager that lets an AI', 'agent use a key without seeing it'] },
+  { id: 'prism', name: 'PRISM', stack: 'Next.js, FastAPI, PostgreSQL', lines: ['English placement test covering six skills,', 'with AI feedback'] },
+  { id: 'hygeia', name: 'Hygeia', stack: 'Go, SvelteKit, PostgreSQL', lines: ['Health data exchange where nothing is', 'shared until the patient agrees'] },
+];
+
+function projectList(theme, c, mobile) {
+  const { width, left } = rail(mobile);
+  const suffix = `${mobile ? 'mobile-' : ''}${theme}`;
+  const height = mobile ? 124 : 92;
+  const swing = mobile ? 18 : 28;
+  const x = left + (mobile ? 48 : 70);
+  svg(`projects-${suffix}`, width, 78, 'Projects', `${track(c, left, 38, [left, 58, left - swing * 0.35, 78 - height * 0.12, left, 78])}
+<circle cx="${left}" cy="38" r="13" fill="${c.accent}" stroke="#fff" stroke-width="4" filter="url(#lift)"/>${text(x, 48, 30, c.fg, 'Projects', { face: 'd' })}`, trackCss);
+  projects.forEach((project, i) => {
+    const side = i % 2 ? -1 : 1;
+    const cx = left + side * swing * 0.75;
+    const cy = height / 2;
+    const box = mobile ? 44 : 56;
+    const body = mobile
+      ? `${text(x, 32, 23, c.fg, project.name, { face: 'd' }).replace('class="d"', 'class="d name"')}${project.lines.map((line, k) => text(x, 56 + k * 20, 13.8, c.muted, line)).join('')}${text(x, 98, 13.5, c.accent, project.stack)}`
+      : `${text(x, 40, 26, c.fg, project.name, { face: 'd' }).replace('class="d"', 'class="d name"')}${text(width - 12, 39, 15.5, c.accent, project.stack, { anchor: 'end' })}${text(x, 66, 16.5, c.muted, project.lines.join(' '))}`;
+    svg(`${project.id}-${suffix}`, width, height, `${project.name}. ${project.lines.join(' ')}. Built with ${project.stack}.`, `${track(c, left, 0, [left + side * swing, height / 3, left + side * swing, height * 2 / 3, left, height])}
+<g transform="translate(${cx} ${cy}) rotate(${side * 5})"><g class="stop" filter="url(#lift)"><rect x="${-box / 2 - 4}" y="${-box / 2 - 4}" width="${box + 8}" height="${box + 8}" rx="17" fill="#fff"/><clipPath id="logo"><rect x="${-box / 2}" y="${-box / 2}" width="${box}" height="${box}" rx="13"/></clipPath><image clip-path="url(#logo)" href="data:image/webp;base64,${art(`logos/${project.id}.webp`, 'base64')}" x="${-box / 2}" y="${-box / 2}" width="${box}" height="${box}"/></g></g>
+${body}`, `${trackCss}.stop{animation:stop 9s ${i * 1.5}s ease-in-out infinite}.name{animation:name 9s ${i * 1.5}s ease-in-out infinite}@keyframes stop{0%,18%,100%{transform:none}5%{transform:scale(1.16) rotate(-9deg)}11%{transform:scale(1.08) rotate(6deg)}}@keyframes name{0%,20%,100%{fill:${c.fg}}5%,14%{fill:${c.accent}}}`);
+  });
+}
+
 // ---------- tools ----------
 // Wide: two rows that glide past each other. Narrow: a grid of bobbing stickers.
 function tools(theme, c, mobile) {
-  const label = `Tools I use: ${icons.map((icon) => icon.name).join(', ')}`;
+  const { width, left, right } = rail(mobile);
+  const label = `Stack: ${icons.map((icon) => icon.name).join(', ')}`;
   const file = `tools-${mobile ? 'mobile-' : ''}${theme}`;
+  const inner = width - (mobile ? 24 : 36);
   const columns = mobile ? 4 : 9;
-  const width = mobile ? 400 : 880;
-  const cell = width / columns;
-  const item = (icon, i, x, y) => `<g transform="translate(${x} ${y})"><g class="bob" style="animation-delay:${(-(i % columns) * 0.4).toFixed(1)}s">${sticker(icon, mobile ? 1.9 : 2.1)}</g>${text(0, 49, mobile ? 14 : 15, c.muted, icon.name, { anchor: 'middle' })}</g>`;
+  const cell = inner / columns;
+  const top = 104;
+  const height = top + (mobile ? Math.ceil(icons.length / columns) * 96 : 228);
+  const road = track(c, left, 0, [left + 14, 17, left - 4, 74, left + 52, 74], [right - 30, 74], [right - 10, 74, right, 84, right, 104], [right, height]);
+  const title = text(left + (mobile ? 48 : 70), 46, 30, c.fg, 'Stack', { face: 'd' });
+  const item = (icon, i, x, y) => `<g transform="translate(${x.toFixed(1)} ${y})"><g class="bob" style="animation-delay:${(-(i % columns) * 0.4).toFixed(1)}s">${sticker(icon, mobile ? 1.8 : 2.1)}</g>${text(0, 49, mobile ? 13.5 : 15, c.muted, icon.name, { anchor: 'middle' })}</g>`;
   if (mobile) {
-    svg(file, width, Math.ceil(icons.length / columns) * 98, label, icons.map((icon, i) => item(icon, i, cell * (i % columns + 0.5), 98 * Math.floor(i / columns) + 40)).join('\n'), bobCss);
+    svg(file, width, height, label, road + title + icons.map((icon, i) => item(icon, i, cell * (i % columns + 0.5), top + 96 * Math.floor(i / columns) + 36)).join('\n'), trackCss + bobCss);
     return;
   }
-  const rows = [icons.slice(0, 9), icons.slice(9)].map((row, r) => `<g class="row${r}">${[...row, ...row].map((icon, i) => item(icon, i, cell * (i + 0.5), 112 * r + 40)).join('')}</g>`).join('\n');
-  svg(file, width, 224, label, `<linearGradient id="g"><stop stop-color="#000"/><stop offset=".06" stop-color="#fff"/><stop offset=".94" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="edge"><rect width="${width}" height="224" fill="url(#g)"/></mask><g mask="url(#edge)">${rows}</g>`,
-    `${bobCss}.row0{animation:slide 32s linear infinite}.row1{animation:slide 32s linear infinite reverse}@keyframes slide{to{transform:translateX(-${width}px)}}`);
+  const rows = [icons.slice(0, 9), icons.slice(9)].map((row, r) => `<g class="row${r}">${[...row, ...row].map((icon, i) => item(icon, i, cell * (i + 0.5), top + 112 * r + 40)).join('')}</g>`).join('\n');
+  svg(file, width, height, label, `<linearGradient id="g"><stop stop-color="#000"/><stop offset=".06" stop-color="#fff"/><stop offset=".94" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="edge" maskUnits="userSpaceOnUse" x="0" y="80" width="${inner}" height="${height}"><rect y="80" width="${inner}" height="${height}" fill="url(#g)"/></mask>${road}${title}<g mask="url(#edge)">${rows}</g>`,
+    `${trackCss}${bobCss}.row0{animation:slide 32s linear infinite}.row1{animation:slide 32s linear infinite reverse}@keyframes slide{to{transform:translateX(-${inner}px)}}`);
 }
 
 // ---------- live data ----------
@@ -126,9 +189,6 @@ function fetchData() {
 const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const codes = { TypeScript: 'TS', JavaScript: 'JS', Python: 'Py', 'Jupyter Notebook': 'Nb', Svelte: 'Sv', Astro: 'As', Go: 'Go', PHP: 'Ph', Blade: 'Bl', Java: 'Jv', 'C++': 'C+', HTML: 'Ht', CSS: 'Cs' };
 
-// Repositories listed in the README.md projects table.
-const projects = new Set(['equora', 'betah', 'tera', 'vaultpass', 'prism', 'hygeia']);
-
 // One tile per public repository, stacked on the month it was created.
 function repoWall(theme, c, repos, mobile) {
   const now = new Date();
@@ -137,31 +197,34 @@ function repoWall(theme, c, repos, mobile) {
   const stacks = months.map((month) => repos.filter((repo) => repo.createdAt.startsWith(month)).sort((a, b) => a.createdAt.localeCompare(b.createdAt)));
   const shown = stacks.flat().length;
   const tallest = Math.max(1, ...stacks.map((stack) => stack.length));
-  const width = mobile ? 400 : 880;
-  const cell = width / count;
+  const { width, right, edge } = rail(mobile);
+  const inset = 26;
+  const cell = (width - inset) / count;
   const tile = cell - 4;
-  const top = 74;
+  const top = 112;
   const base = top + tallest * cell;
   const heading = `${shown} public repos since ${monthNames[Number(months[0].slice(5)) - 1]} ${months[0].slice(0, 4)}`;
-  svg(`repos-${mobile ? 'mobile-' : ''}${theme}`, width, base + 34, `${heading}, stacked by the month each one started. Highlighted tiles are the projects shown above.`, `
-${text(2, 28, mobile ? 24 : 28, c.fg, heading, { face: 'd' })}
-${text(2, 53, mobile ? 14.5 : 16, c.muted, 'Stacked by start month. Blue ones are in the table above.')}
+  const height = Math.ceil(base + 40);
+  const road = track(c, right, 0, [right, 62], [right, 82, right - 10, 92, right - 30, 92], [edge + 30, 92], [edge + 10, 92, edge, 102, edge, 122], [edge, height]);
+  svg(`repos-${mobile ? 'mobile-' : ''}${theme}`, width, height, `${heading}, stacked by the month each one started. Highlighted tiles are the projects shown above.`, `
+${road}${text(2, 44, mobile ? 23 : 28, c.fg, heading, { face: 'd' })}
+${text(2, 69, mobile ? 14.5 : 16, c.muted, 'Stacked by start month. Blue ones are listed above.')}
 ${stacks.map((stack, i) => {
-    const x = i * cell + 2;
+    const x = inset + i * cell + 2;
     const label = i % (mobile ? 2 : 3) === (count - 1) % (mobile ? 2 : 3) ? text(x + tile / 2, base + 24, mobile ? 14 : 14.5, c.muted, monthNames[Number(months[i].slice(5)) - 1] + (months[i].endsWith('-01') ? ` ${months[i].slice(2, 4)}` : ''), { anchor: 'middle' }) : '';
     if (!stack.length) return `<circle cx="${x + tile / 2}" cy="${base - 6}" r="2.5" fill="${c.ink}"/>${label}`;
     return stack.map((repo, level) => {
       const y = base - (level + 1) * cell + 4;
-      const featured = projects.has(repo.name.toLowerCase());
+      const featured = projects.some((project) => project.id === repo.name.toLowerCase());
       return `<g class="drop" style="animation-delay:${(i * (mobile ? 0.2 : 0.11) + level * 0.09).toFixed(2)}s"><g${featured ? ` transform="rotate(${level % 2 ? 5 : -5} ${x + tile / 2} ${y + tile / 2})" filter="url(#lift)"` : ''}><rect x="${x}" y="${y}" width="${tile}" height="${tile}" rx="6" fill="${featured ? '#2a52e8' : c.tile}"${featured ? ' stroke="#fff" stroke-width="2.5"' : ''}/>${text(x + tile / 2, y + tile / 2 + 5, 14, featured ? '#fff' : c.muted, codes[repo.primaryLanguage?.name] ?? '', { anchor: 'middle' })}</g></g>`;
     }).join('') + label;
-  }).join('\n')}`, '.drop{animation:drop 12s cubic-bezier(.3,0,.2,1) infinite backwards}@keyframes drop{0%{opacity:0;transform:translateY(-46px)}5%{opacity:1;transform:translateY(3px)}7%,40%,48%,84%{opacity:1;transform:none}44%{transform:translateY(-7px)}90%,100%{opacity:0;transform:translateY(16px)}}');
+  }).join('\n')}`, trackCss + '.drop{animation:drop 12s cubic-bezier(.3,0,.2,1) infinite backwards}@keyframes drop{0%{opacity:0;transform:translateY(-46px)}5%{opacity:1;transform:translateY(3px)}7%,40%,48%,84%{opacity:1;transform:none}44%{transform:translateY(-7px)}90%,100%{opacity:0;transform:translateY(16px)}}');
 }
 
 // A year of contributions. The busiest day becomes a sticker.
 function activity(theme, c, calendar, mobile) {
   const weeks = calendar.weeks.slice(mobile ? -22 : -53);
-  const width = mobile ? 400 : 880;
+  const { width, edge } = rail(mobile);
   const cell = width / weeks.length;
   const size = cell - 3;
   const levels = ['NONE', 'FIRST_QUARTILE', 'SECOND_QUARTILE', 'THIRD_QUARTILE', 'FOURTH_QUARTILE'];
@@ -170,19 +233,22 @@ function activity(theme, c, calendar, mobile) {
   const heading = `${number(calendar.totalContributions)} contributions in a year`;
   const detail = `The busiest day was ${monthNames[month - 1]} ${day}, with ${number(busiest.contributionCount)}.`;
   let star = '';
+  let road = '';
   const cells = weeks.map((week, i) => `<g class="week" style="animation-delay:${(i * 0.09 - 6).toFixed(2)}s">${week.contributionDays.map((entry) => {
     const x = i * cell + 1.5;
-    const y = 76 + new Date(entry.date).getUTCDay() * cell;
+    const y = 124 + new Date(entry.date).getUTCDay() * cell;
     if (entry.date === busiest.date) {
+      const end = x + size / 2;
+      road = track(c, edge, 0, [edge, 62], [edge, 82, edge + 10, 92, edge + 30, 92], [end - 24, 92], [end - 8, 92, end, 98, end, y]);
       star = `<g class="star" filter="url(#lift)"><rect x="${x - 4}" y="${y - 4}" width="${size + 8}" height="${size + 8}" rx="6" fill="#2a52e8" stroke="#fff" stroke-width="3"/></g>`;
       return '';
     }
     return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${size.toFixed(1)}" height="${size.toFixed(1)}" rx="4" fill="${c.levels[levels.indexOf(entry.contributionLevel)]}"/>`;
   }).join('')}</g>`).join('\n');
-  svg(`activity-${mobile ? 'mobile-' : ''}${theme}`, width, Math.ceil(76 + cell * 7 + 12), `${heading}. ${detail}`, `
-${text(2, 28, mobile ? 24 : 28, c.fg, heading, { face: 'd' })}
-${text(2, 53, mobile ? 14.5 : 16, c.muted, detail)}
-${cells}${star}`, '.week{animation:w 3.6s ease-in-out infinite}@keyframes w{0%,100%{transform:translateY(3px)}50%{transform:translateY(-6px)}}.star{transform-box:fill-box;transform-origin:center;transform:rotate(-8deg);animation:s 6s ease-in-out infinite}@keyframes s{0%,60%,100%{transform:rotate(-8deg)}70%{transform:rotate(8deg) scale(1.2)}}');
+  svg(`activity-${mobile ? 'mobile-' : ''}${theme}`, width, Math.ceil(124 + cell * 7 + 12), `${heading}. ${detail}`, `
+${text(edge + 24, 44, mobile ? 23 : 28, c.fg, heading, { face: 'd' })}
+${text(edge + 24, 69, mobile ? 14.5 : 16, c.muted, detail)}
+${cells}${road}${star}`, trackCss + '.week{animation:w 3.6s ease-in-out infinite}@keyframes w{0%,100%{transform:translateY(3px)}50%{transform:translateY(-6px)}}.star{transform-box:fill-box;transform-origin:center;transform:rotate(-8deg);animation:s 6s ease-in-out infinite}@keyframes s{0%,60%,100%{transform:rotate(-8deg)}70%{transform:rotate(8deg) scale(1.2)}}');
 }
 
 const { calendar, repos } = fetchData();
@@ -190,6 +256,7 @@ for (const [theme, colors] of Object.entries(themes)) {
   hero(theme, colors, false, true);
   for (const mobile of [false, true]) {
     hero(theme, colors, mobile);
+    projectList(theme, colors, mobile);
     tools(theme, colors, mobile);
     repoWall(theme, colors, repos, mobile);
     activity(theme, colors, calendar, mobile);
