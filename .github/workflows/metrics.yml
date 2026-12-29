@@ -1,4 +1,4 @@
-name: Update profile metrics
+name: Update profile images
 
 on:
   schedule:
@@ -7,7 +7,8 @@ on:
   push:
     branches: [main]
     paths:
-      - scripts/generate-metrics.mjs
+      - scripts/generate-profile.mjs
+      - scripts/art/**
       - .github/workflows/metrics.yml
 
 permissions:
@@ -28,15 +29,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - name: Generate metrics
-        run: node scripts/generate-metrics.mjs
+      - name: Generate images
+        run: node scripts/generate-profile.mjs
         env:
-          # METRICS_TOKEN includes private repos; without it the default token only sees public data.
+          # METRICS_TOKEN counts private contributions; without it the default token only sees public data.
           GH_TOKEN: ${{ secrets.METRICS_TOKEN || github.token }}
-          INCLUDE_PRIVATE: ${{ secrets.METRICS_TOKEN != '' }}
-      - name: Save updated cards
+      - name: Save updated images
         run: |
-          git add assets/github-metrics-light.svg assets/github-metrics-dark.svg
+          git add assets/profile
           if git diff --cached --quiet; then exit 0; fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
