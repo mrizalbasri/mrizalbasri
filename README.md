@@ -1,21 +1,15 @@
 <p align="center">
-  <picture>
+<picture>
     <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="assets/profile/hero-still-dark.svg">
     <source media="(prefers-reduced-motion: reduce)" srcset="assets/profile/hero-still-light.svg">
     <source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="assets/profile/hero-mobile-dark.svg">
     <source media="(max-width: 640px)" srcset="assets/profile/hero-mobile-light.svg">
     <source media="(prefers-color-scheme: dark)" srcset="assets/profile/hero-dark.svg">
-    <img src="assets/profile/hero-light.svg" width="100%" alt="I build AI that shows its work.">
+    <img align="top" src="assets/profile/hero-light.svg" width="100%" alt="I build AI that shows its work.">
   </picture>
-</p>
-
-Hi, I'm Rizal, an Informatics student at President University in Indonesia. I build web apps and AI systems, and I'm learning security along the way.
-
-- Building **PRISM**, an English placement test with AI feedback on writing and speaking
-- Leading [President University Pekanbaru Code Lab](https://www.pupcl.web.id/), a student coding community I founded
-- Find me on [my site](https://mrizalbasri.me), [LinkedIn](https://www.linkedin.com/in/m-rizal-basri/), or [Hugging Face](https://huggingface.co/rizalbasri)
-
-<p align="center">
+<picture><source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="assets/profile/about-mobile-dark.svg"><source media="(max-width: 640px)" srcset="assets/profile/about-mobile-light.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/profile/about-dark.svg"><img align="top" src="assets/profile/about-light.svg" width="100%" alt="Hi, I'm Rizal, an Informatics student at President University in Indonesia. I build web apps and AI systems, and I'm learning security along the way. Right now I'm building PRISM."></picture>
+<a href="https://www.pupcl.web.id/"><picture><source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="assets/profile/codelab-mobile-dark.svg"><source media="(max-width: 640px)" srcset="assets/profile/codelab-mobile-light.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/profile/codelab-dark.svg"><img align="top" src="assets/profile/codelab-light.svg" width="100%" alt="Code Lab. Student coding community I founded at President University Pekanbaru."></picture></a>
+<a href="https://mrizalbasri.me"><picture><source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="assets/profile/site-mobile-dark.svg"><source media="(max-width: 640px)" srcset="assets/profile/site-mobile-light.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/profile/site-dark.svg"><img align="top" src="assets/profile/site-light.svg" width="33.33%" alt="My site"></picture></a><a href="https://www.linkedin.com/in/m-rizal-basri/"><picture><source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="assets/profile/linkedin-mobile-dark.svg"><source media="(max-width: 640px)" srcset="assets/profile/linkedin-mobile-light.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/profile/linkedin-dark.svg"><img align="top" src="assets/profile/linkedin-light.svg" width="33.33%" alt="LinkedIn"></picture></a><a href="https://huggingface.co/rizalbasri"><picture><source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="assets/profile/huggingface-mobile-dark.svg"><source media="(max-width: 640px)" srcset="assets/profile/huggingface-mobile-light.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/profile/huggingface-dark.svg"><img align="top" src="assets/profile/huggingface-light.svg" width="33.33%" alt="Hugging Face"></picture></a>
 <picture><source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="assets/profile/projects-mobile-dark.svg"><source media="(max-width: 640px)" srcset="assets/profile/projects-mobile-light.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/profile/projects-dark.svg"><img align="top" src="assets/profile/projects-light.svg" width="100%" alt="Projects"></picture>
 <a href="https://github.com/mrizalbasri/Equora"><picture><source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="assets/profile/equora-mobile-dark.svg"><source media="(max-width: 640px)" srcset="assets/profile/equora-mobile-light.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/profile/equora-dark.svg"><img align="top" src="assets/profile/equora-light.svg" width="100%" alt="Equora. Compares school facilities across Indonesia and simulates who should get funding first. Built with SvelteKit and FastAPI."></picture></a>
 <a href="https://github.com/mrizalbasri/Betah"><picture><source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="assets/profile/betah-mobile-dark.svg"><source media="(max-width: 640px)" srcset="assets/profile/betah-mobile-light.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/profile/betah-dark.svg"><img align="top" src="assets/profile/betah-light.svg" width="100%" alt="Betah. Predicts employee attrition and explains the reasons behind each score. Built with Next.js, FastAPI, XGBoost and SHAP."></picture></a>

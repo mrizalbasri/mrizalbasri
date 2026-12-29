@@ -78,7 +78,7 @@ ${text(0, 8, 25, '#fff', 'why?', { face: 'd', anchor: 'middle' })}</g></g>`,
 }
 
 // ---------- track ----------
-// One road runs through every image below the intro. Each image draws its own piece, and the
+// One road runs through every image below the hero. Each image draws its own piece, and the
 // pieces meet because they share the x positions here. Dashes stay in phase across images
 // because every piece holds a whole number of them.
 const rail = (mobile) => ({ width: mobile ? 400 : 880, left: mobile ? 48 : 64, right: mobile ? 392 : 868, edge: 8 });
@@ -113,26 +113,64 @@ const projects = [
   { id: 'hygeia', name: 'Hygeia', stack: 'Go, SvelteKit, PostgreSQL', lines: ['Health data exchange where nothing is', 'shared until the patient agrees'] },
 ];
 
-function projectList(theme, c, mobile) {
+const codeLab = { id: 'codelab', name: 'Code Lab', stack: 'Community', lines: ['Student coding community I founded', 'at President University Pekanbaru'] };
+
+// One stop on the road: a logo sticker with a name, a description and a short note.
+function stop(theme, c, mobile, project, side, delay) {
   const { width, left } = rail(mobile);
-  const suffix = `${mobile ? 'mobile-' : ''}${theme}`;
   const height = mobile ? 124 : 92;
   const swing = mobile ? 18 : 28;
   const x = left + (mobile ? 48 : 70);
-  svg(`projects-${suffix}`, width, 78, 'Projects', `${track(c, left, 38, [left, 58, left - swing * 0.35, 78 - height * 0.12, left, 78])}
-<circle cx="${left}" cy="38" r="13" fill="${c.accent}" stroke="#fff" stroke-width="4" filter="url(#lift)"/>${text(x, 48, 30, c.fg, 'Projects', { face: 'd' })}`, trackCss);
-  projects.forEach((project, i) => {
-    const side = i % 2 ? -1 : 1;
-    const cx = left + side * swing * 0.75;
-    const cy = height / 2;
-    const box = mobile ? 44 : 56;
-    const body = mobile
-      ? `${text(x, 32, 23, c.fg, project.name, { face: 'd' }).replace('class="d"', 'class="d name"')}${project.lines.map((line, k) => text(x, 56 + k * 20, 13.8, c.muted, line)).join('')}${text(x, 98, 13.5, c.accent, project.stack)}`
-      : `${text(x, 40, 26, c.fg, project.name, { face: 'd' }).replace('class="d"', 'class="d name"')}${text(width - 12, 39, 15.5, c.accent, project.stack, { anchor: 'end' })}${text(x, 66, 16.5, c.muted, project.lines.join(' '))}`;
-    svg(`${project.id}-${suffix}`, width, height, `${project.name}. ${project.lines.join(' ')}. Built with ${project.stack}.`, `${track(c, left, 0, [left + side * swing, height / 3, left + side * swing, height * 2 / 3, left, height])}
-<g transform="translate(${cx} ${cy}) rotate(${side * 5})"><g class="stop" filter="url(#lift)"><rect x="${-box / 2 - 4}" y="${-box / 2 - 4}" width="${box + 8}" height="${box + 8}" rx="17" fill="#fff"/><clipPath id="logo"><rect x="${-box / 2}" y="${-box / 2}" width="${box}" height="${box}" rx="13"/></clipPath><image clip-path="url(#logo)" href="data:image/webp;base64,${art(`logos/${project.id}.webp`, 'base64')}" x="${-box / 2}" y="${-box / 2}" width="${box}" height="${box}"/></g></g>
-${body}`, `${trackCss}.stop{animation:stop 9s ${i * 1.5}s ease-in-out infinite}.name{animation:name 9s ${i * 1.5}s ease-in-out infinite}@keyframes stop{0%,18%,100%{transform:none}5%{transform:scale(1.16) rotate(-9deg)}11%{transform:scale(1.08) rotate(6deg)}}@keyframes name{0%,20%,100%{fill:${c.fg}}5%,14%{fill:${c.accent}}}`);
-  });
+  const cx = left + side * swing * 0.75;
+  const box = mobile ? 44 : 56;
+  const name = (y, size) => text(x, y, size, c.fg, project.name, { face: 'd' }).replace('class="d"', 'class="d name"');
+  const body = mobile
+    ? `${name(32, 23)}${project.lines.map((line, k) => text(x, 56 + k * 20, 13.8, c.muted, line)).join('')}${text(x, 98, 13.5, c.accent, project.stack)}`
+    : `${name(40, 26)}${text(width - 12, 39, 15.5, c.accent, project.stack, { anchor: 'end' })}${text(x, 66, 16.5, c.muted, project.lines.join(' '))}`;
+  svg(`${project.id}-${mobile ? 'mobile-' : ''}${theme}`, width, height, `${project.name}. ${project.lines.join(' ')}. ${project.stack}.`, `${track(c, left, 0, [left + side * swing, height / 3, left + side * swing, height * 2 / 3, left, height])}
+<g transform="translate(${cx} ${height / 2}) rotate(${side * 5})"><g class="stop" filter="url(#lift)"><rect x="${-box / 2 - 4}" y="${-box / 2 - 4}" width="${box + 8}" height="${box + 8}" rx="17" fill="#fff"/><clipPath id="logo"><rect x="${-box / 2}" y="${-box / 2}" width="${box}" height="${box}" rx="13"/></clipPath><image clip-path="url(#logo)" href="data:image/webp;base64,${art(`logos/${project.id}.webp`, 'base64')}" x="${-box / 2}" y="${-box / 2}" width="${box}" height="${box}"/></g></g>
+${body}`, `${trackCss}.stop{animation:stop 9s ${delay}s ease-in-out infinite}.name{animation:name 9s ${delay}s ease-in-out infinite}@keyframes stop{0%,18%,100%{transform:none}5%{transform:scale(1.16) rotate(-9deg)}11%{transform:scale(1.08) rotate(6deg)}}@keyframes name{0%,20%,100%{fill:${c.fg}}5%,14%{fill:${c.accent}}}`);
+}
+
+function projectList(theme, c, mobile) {
+  const { width, left, right } = rail(mobile);
+  const height = 126;
+  const road = track(c, right, 0, [right, 8], [right, 28, right - 10, 38, right - 30, 38], [left + 30, 38], [left + 10, 38, left, 48, left, 68], [left, 92, left - (mobile ? 6 : 10), height - 12, left, height]);
+  svg(`projects-${mobile ? 'mobile-' : ''}${theme}`, width, height, 'Projects', road + text(left + (mobile ? 48 : 70), 96, 30, c.fg, 'Projects', { face: 'd' }), trackCss);
+  projects.forEach((project, i) => stop(theme, c, mobile, project, i % 2 ? -1 : 1, i * 1.5));
+}
+
+// ---------- intro ----------
+const intro = {
+  wide: ['Informatics student at President University in Indonesia. I build web apps and AI', "systems, and I'm learning security along the way. Right now I'm building PRISM."],
+  narrow: ['Informatics student at President University', 'in Indonesia. I build web apps and AI systems,', "and I'm learning security along the way.", "Right now I'm building PRISM."],
+};
+
+function about(theme, c, mobile) {
+  const { width, left } = rail(mobile);
+  const lines = mobile ? intro.narrow : intro.wide;
+  const x = left + (mobile ? 48 : 70);
+  const height = 84 + lines.length * 23;
+  svg(`about-${mobile ? 'mobile-' : ''}${theme}`, width, height, `Hi, I'm Rizal. ${lines.join(' ')}`, `${track(c, left, 44, [left, 70], [left, height - 24, left - (mobile ? 6 : 10), height - 12, left, height])}
+<circle class="pulse" cx="${left}" cy="44" r="13" fill="${c.accent}" stroke="#fff" stroke-width="4" filter="url(#lift)"/>${text(x, 54, 30, c.fg, "Hi, I'm Rizal.", { face: 'd' })}
+${lines.map((line, i) => text(x, 82 + i * 23, mobile ? 13.8 : 17, c.muted, line)).join('')}`, `${trackCss}.pulse{transform-box:fill-box;transform-origin:center;animation:pulse 1.8s ease-in-out infinite}@keyframes pulse{50%{transform:scale(1.18)}}`);
+}
+
+// Three linked images side by side, so each contact can have its own link.
+function contacts(theme, c, mobile) {
+  const { width: full, left, right } = rail(mobile);
+  const width = full / 3;
+  const height = 118;
+  const y = 46;
+  const exit = right - width * 2;
+  const face = icons.find((icon) => icon.name === 'Hugging Face');
+  const badge = (fill, inside) => `<g filter="url(#lift)"><rect x="-27" y="-27" width="54" height="54" rx="15" fill="${fill}" stroke="#fff" stroke-width="5"/>${inside}</g>`;
+  const items = [
+    ['site', 'My site', left + (mobile ? 36 : 110), track(c, left, 0, [left - 10, 17, left - 6, y, left + 40, y], [width, y]), badge('#14161c', '<g fill="none" stroke="#fff" stroke-width="3"><circle r="15"/><ellipse rx="6.5" ry="15"/><path d="M-15 0h30"/></g>')],
+    ['linkedin', 'LinkedIn', width / 2, track(c, 0, y, [width, y]), badge('#0a66c2', text(0, 11, 31, '#fff', 'in', { face: 'd', anchor: 'middle' }))],
+    ['huggingface', 'Hugging Face', exit - (mobile ? 58 : 124), track(c, 0, y, [exit - 30, y], [exit - 10, y, exit, y + 10, exit, y + 30], [exit, height]), sticker(face, 2.2)],
+  ];
+  items.forEach(([id, label, x, road, icon], i) => svg(`${id}-${mobile ? 'mobile-' : ''}${theme}`, width, height, label, `${road}<g transform="translate(${x} ${y})"><g class="bob" style="animation-delay:${-i * 1.2}s">${icon}</g></g>${text(x, 100, mobile ? 14 : 17, c.fg, label, { anchor: 'middle' })}`, trackCss + bobCss));
 }
 
 // ---------- tools ----------
@@ -256,6 +294,9 @@ for (const [theme, colors] of Object.entries(themes)) {
   hero(theme, colors, false, true);
   for (const mobile of [false, true]) {
     hero(theme, colors, mobile);
+    about(theme, colors, mobile);
+    stop(theme, colors, mobile, codeLab, 1, 0.8);
+    contacts(theme, colors, mobile);
     projectList(theme, colors, mobile);
     tools(theme, colors, mobile);
     repoWall(theme, colors, repos, mobile);
